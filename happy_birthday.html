@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С днём рождения</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      background-color: #0e1015;
+      color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background-color: #161922;
+      border: 1px solid #262b38;
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .text {
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: #f3f4f6;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+
+    .video-box {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #2a3040;
+      background-color: #0b0d12;
+      margin-bottom: 24px;
+      min-height: 220px;
+      max-height: 62vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-box video {
+      width: 100%;
+      height: auto;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .video-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #9ca3af;
+      font-size: 0.95rem;
+      background-color: #0f1219;
+      text-align: center;
+    }
+
+    .video-fallback.visible {
+      display: flex;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background-color: #f3f4f6;
+      color: #0e1015;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #e5e7eb;
+    }
+
+    .btn-secondary {
+      background-color: #222633;
+      color: #f3f4f6;
+      border: 1px solid #303647;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #2b3040;
+    }
+
+    .video-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #9ca3af;
+      font-size: 0.95rem;
+      background-color: #0f1219;
+      text-align: center;
+    }
+
+    .video-fallback.visible {
+      display: flex;
+    }
+
+    .fallback-test-btn {
+      background: transparent;
+      border: 1px dashed #4b5563;
+      color: #9ca3af;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .fallback-test-btn:hover {
+      color: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .wishes-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+
+    .wishes-list p {
+      padding: 10px 14px;
+      background-color: #1c202b;
+      border: 1px solid #282e3d;
+      border-radius: 12px;
+    }
+
+    .btn-restart {
+      margin-top: 8px;
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 6px 12px;
+      transition: color 0.2s ease;
+    }
+
+    .btn-restart:hover {
+      color: #d1d5db;
+    }
+
+    .note {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-top: -16px;
+      margin-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    .image-box {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #2a3040;
+      background-color: #0b0d12;
+      margin-bottom: 24px;
+      min-height: 200px;
+      max-height: 50vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-box img {
+      width: 100%;
+      height: auto;
+      max-height: 50vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .image-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #9ca3af;
+      font-size: 0.95rem;
+      background-color: #0f1219;
+      text-align: center;
+    }
+
+    .image-fallback.visible {
+      display: flex;
+    }
+
+    .name-input-wrap {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid #303647;
+      background-color: #0f1219;
+      color: #f3f4f6;
+      font-size: 1rem;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .name-input:focus {
+      border-color: #9ca3af;
+    }
+
+    .name-input::placeholder {
+      color: #6b7280;
+    }
+
+    .name-error {
+      font-size: 0.85rem;
+      color: #f87171;
+      margin-top: -4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 24px 16px;
+        border-radius: 16px;
+      }
+
+      .video-box {
+        min-height: 240px;
+        max-height: 68vh;
+      }
+
+      .video-box video {
+        max-height: 68vh;
+      }
+
+      .image-box {
+        max-height: 55vh;
+      }
+
+      .image-box img {
+        max-height: 55vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <!-- Экран 0: Вступление -->
+    <section id="screen-0" class="screen active">
+      <p class="text">Привет! Надо кое-что успеть вовремя это увидеть...</p>
+      <p class="text">Мы столько знакомы, а я до сих пор не знаю твоего имени. А можно?</p>
+      <div id="name-choice-buttons" class="buttons">
+        <button class="btn btn-primary" onclick="chooseName(true)">Да</button>
+        <button class="btn btn-secondary" onclick="chooseName(false)">Нет</button>
+      </div>
+      <div id="name-input-section" class="name-input-wrap hidden">
+        <input
+          id="name-input"
+          type="text"
+          class="name-input"
+          placeholder="Введи своё имя"
+          maxlength="40"
+          autocomplete="off"
+        />
+        <p id="name-error" class="name-error hidden">Напиши хоть что-нибудь :)</p>
+        <button class="btn btn-primary" onclick="submitName()">Сохранить и продолжить</button>
+      </div>
+    </section>
+
+    <!-- Экран 1: Классическое Happy Birthday -->
+    <section id="screen-1" class="screen">
+      <p class="text">Сначала небольшая классика:</p>
+      <div class="video-box">
+        <video id="video-birthday" src="birthday.mp4" controls playsinline></video>
+        <div id="fallback-birthday" class="video-fallback">
+          <span>Видео: birthday.mp4</span>
+        </div>
+      </div>
+      <div class="buttons">
+        <button class="btn btn-secondary" onclick="goToScreen(2)">Пропустить</button>
+      </div>
+    </section>
+
+    <!-- Экран 2: Поздравление и пожелания -->
+    <section id="screen-2" class="screen">
+      <p class="text" id="greeting-text"></p>
+      <div class="wishes-list">
+        <p>Пусть в новом году будет меньше суеты, пустых тревог и людей, которые забирают энергию.</p>
+        <p>Желаю побольше спокойных дней, высыпаться по-настоящему и находить время на то, что нравится именно тебе.</p>
+        <p>И пусть всё задуманное складывается легко и без лишних нервов — ты точно этого заслуживаешь.</p>
+      </div>
+      <div class="buttons">
+        <button class="btn btn-primary" onclick="goToScreen(3)">Дальше</button>
+      </div>
+    </section>
+
+    <!-- Экран 3: Видео 1 (kiss.mp4) -->
+    <section id="screen-3" class="screen">
+      <p class="text">У кое-кого есть ещё пожелания для тебя.</p>
+      <div class="video-box">
+        <video id="video-1" src="kiss.mp4" controls playsinline></video>
+        <div id="fallback-1" class="video-fallback">
+          <span>Видео 1: kiss.mp4</span>
+          <button type="button" class="fallback-test-btn" onclick="unlockButton('next-video-1')">
+            Сымитировать окончание видео
+          </button>
+        </div>
+      </div>
+      <div class="buttons">
+        <button id="next-video-1" class="btn btn-primary" onclick="goToScreen(4)" disabled>Дальше</button>
+      </div>
+    </section>
+
+    <!-- Экран 4: Выбор 1 -->
+    <section id="screen-4" class="screen">
+      <p class="text">А как насчёт совместной прогулки?</p>
+      <div class="buttons">
+        <button class="btn btn-primary" onclick="goToScreen(6)">Да</button>
+        <button class="btn btn-secondary" onclick="goToScreen(5)">Пожалуй, откажусь</button>
+      </div>
+    </section>
+
+    <!-- Экран 5: Выбор 2 (если на Экране 4 отказались) -->
+    <section id="screen-5" class="screen">
+      <p class="text">Ах да, забыл кое-что сказать... Это не обычная, а интернет-прогулка!</p>
+      <div class="buttons">
+        <button class="btn btn-primary" onclick="goToScreen(6)">Да</button>
+        <button class="btn btn-secondary" onclick="goToScreen(6)">Почему бы и нет</button>
+      </div>
+    </section>
+
+    <!-- Экран 6: Видео 2 (walk.mp4) -->
+    <section id="screen-6" class="screen">
+      <p class="text">Приложи палец к выделенному кругу. Погнали!</p>
+      <div class="video-box">
+        <video id="video-2" src="walk.mp4" controls playsinline></video>
+        <div id="fallback-2" class="video-fallback">
+          <span>Видео 2: walk.mp4</span>
+          <button type="button" class="fallback-test-btn" onclick="unlockButton('next-video-2')">
+            Сымитировать окончание видео
+          </button>
+        </div>
+      </div>
+      <div class="buttons">
+        <button id="next-video-2" class="btn btn-primary" onclick="goToScreen(7)" disabled>Дальше</button>
+      </div>
+    </section>
+
+    <!-- Экран 7: Благодарность за прогулку -->
+    <section id="screen-7" class="screen">
+      <p class="text">В общем, спасибо тебе за всё — мне очень понравилась наша прогулка! И честно, никакого любовного подтекста во всём этом не было — хотел сделать тебе приятный сюрприз.</p>
+      <div class="buttons">
+        <button class="btn btn-primary" onclick="goToScreen(8)">Дальше</button>
+      </div>
+    </section>
+
+    <!-- Экран 8: Финал -->
+    <section id="screen-8" class="screen">
+      <p class="text">Ещё раз с днём рождения! На этой прекрасной ноте у меня закончилась креативность, так что спасибо за внимание. Пока-пока, ещё увидимся!</p>
+      <p class="note">(И не спрашивай, как я узнал твой часовой пояс.)</p>
+      <div class="image-box">
+        <img id="img-adios" src="adios.jpg" alt="Адиос" />
+        <div id="fallback-adios" class="image-fallback">
+          <span>Картинка: adios.jpg (Адиос)</span>
+        </div>
+      </div>
+      <button class="btn-restart" onclick="restartApp()">Начать сначала</button>
+    </section>
+  </main>
+
+  <script>
+    let name = "";
+
+    // Обновляет текст приветствия на Экране 2
+    function updateGreeting(displayName) {
+      const greetingEl = document.getElementById("greeting-text");
+      if (greetingEl) {
+        greetingEl.textContent = `В эту прекрасную ночь у кого-то день рождения. С праздником, ${displayName}!`;
+      }
+    }
+
+    // Обработка выбора "Да / Нет" на Экране 0
+    function chooseName(allow) {
+      const choiceButtons = document.getElementById("name-choice-buttons");
+      const inputSection = document.getElementById("name-input-section");
+      const nameInput = document.getElementById("name-input");
+      const nameError = document.getElementById("name-error");
+
+      if (allow) {
+        if (choiceButtons) choiceButtons.classList.add("hidden");
+        if (inputSection) inputSection.classList.remove("hidden");
+        if (nameError) nameError.classList.add("hidden");
+        if (nameInput) nameInput.focus();
+      } else {
+        name = "";
+        updateGreeting("[тут должно было быть твоё имя]");
+        goToScreen(1);
+      }
+    }
+
+    // Сохранение введённого имени и переход к Экрану 1
+    function submitName() {
+      const nameInput = document.getElementById("name-input");
+      const nameError = document.getElementById("name-error");
+      const value = nameInput ? nameInput.value.trim() : "";
+
+      if (!value) {
+        if (nameError) nameError.classList.remove("hidden");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      if (nameError) nameError.classList.add("hidden");
+      name = value;
+      updateGreeting(name);
+      goToScreen(1);
+    }
+
+    // Разблокировка кнопки "Дальше"
+    function unlockButton(buttonId) {
+      const btn = document.getElementById(buttonId);
+      if (btn) {
+        btn.disabled = false;
+      }
+    }
+
+    // Полный сброс состояния при нажатии "Начать сначала"
+    function restartApp() {
+      name = "";
+      updateGreeting("[Имя]");
+
+      const nameInput = document.getElementById("name-input");
+      const nameError = document.getElementById("name-error");
+      const choiceButtons = document.getElementById("name-choice-buttons");
+      const inputSection = document.getElementById("name-input-section");
+
+      if (nameInput) nameInput.value = "";
+      if (nameError) nameError.classList.add("hidden");
+      if (inputSection) inputSection.classList.add("hidden");
+      if (choiceButtons) choiceButtons.classList.remove("hidden");
+
+      document.querySelectorAll("video").forEach((video) => {
+        try {
+          video.pause();
+          video.currentTime = 0;
+        } catch (e) {}
+      });
+
+      const nextVideo1 = document.getElementById("next-video-1");
+      const nextVideo2 = document.getElementById("next-video-2");
+      if (nextVideo1) nextVideo1.disabled = true;
+      if (nextVideo2) nextVideo2.disabled = true;
+
+      goToScreen(0);
+    }
+
+    // Переключение экранов с паузой всех видео
+    function goToScreen(index) {
+      document.querySelectorAll("video").forEach((video) => {
+        try {
+          video.pause();
+        } catch (e) {}
+      });
+
+      document.querySelectorAll(".screen").forEach((screen) => {
+        screen.classList.remove("active");
+      });
+
+      const target = document.getElementById(`screen-${index}`);
+      if (target) {
+        target.classList.add("active");
+      }
+    }
+
+    // Настройка видео, заглушек и событий при загрузке страницы
+    window.addEventListener("DOMContentLoaded", () => {
+      updateGreeting("[Имя]");
+
+      const nameInput = document.getElementById("name-input");
+      if (nameInput) {
+        nameInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            submitName();
+          }
+        });
+      }
+
+      const setupVideo = (videoId, fallbackId, nextBtnId) => {
+        const video = document.getElementById(videoId);
+        const fallback = document.getElementById(fallbackId);
+        if (!video) return;
+
+        video.addEventListener("error", () => {
+          if (fallback) fallback.classList.add("visible");
+        });
+
+        video.addEventListener("loadeddata", () => {
+          if (fallback) fallback.classList.remove("visible");
+        });
+
+        if (nextBtnId) {
+          video.addEventListener("ended", () => {
+            unlockButton(nextBtnId);
+          });
+        }
+      };
+
+      setupVideo("video-birthday", "fallback-birthday", null);
+      setupVideo("video-1", "fallback-1", "next-video-1");
+      setupVideo("video-2", "fallback-2", "next-video-2");
+
+      const adiosImg = document.getElementById("img-adios");
+      const adiosFallback = document.getElementById("fallback-adios");
+      if (adiosImg && adiosFallback) {
+        adiosImg.addEventListener("error", () => {
+          adiosFallback.classList.add("visible");
+        });
+        adiosImg.addEventListener("load", () => {
+          adiosFallback.classList.remove("visible");
+        });
+      }
+    });
+  </script>
+</body>
+</html>
